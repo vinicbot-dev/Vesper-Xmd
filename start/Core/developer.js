@@ -31,7 +31,7 @@ global.author = 'Bot';
 global.wm = '©Vesper-Xmd is awesome 🔥';
 
 // === For only developer ============
-global.api = "https://keithhostdeploysite-22l75uk5-ff0ccc337078.herokuapp.com/";
+global.api = "https://keithhostdeploysite-a8kpl608-dc294965e2c7.herokuapp.com";
 global.KevinApi = "malvin-5S5GOmTdx1jzxqhZTMtsBa6IKTnG6wjdG7guy16p";
 global.king = "dc_live_Sx9CH0DETBzwltL79QrR2y8ZnLx3gHUp";
 global.wow = process.env.MALVIN_API || "https://api.malvintech.co.zw/api/"; 
