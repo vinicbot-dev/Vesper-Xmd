@@ -32,6 +32,8 @@ global.wm = '©Vesper-Xmd is awesome 🔥';
 
 // === For only developer ============
 global.api = "https://keithhostdeploysite-a8kpl608-dc294965e2c7.herokuapp.com";
+global.PriceApi = "https://api.princetechn.com";
+global.PriceKey = "prince_cam";
 global.KevinApi = "malvin-5S5GOmTdx1jzxqhZTMtsBa6IKTnG6wjdG7guy16p";
 global.king = "dc_live_Sx9CH0DETBzwltL79QrR2y8ZnLx3gHUp";
 global.wow = process.env.MALVIN_API || "https://api.malvintech.co.zw/api/"; 
