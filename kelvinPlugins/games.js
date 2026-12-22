@@ -10,77 +10,73 @@ function getCompatibilityMessage(score) {
     return "Might need some work... 💔 But don't give up!";
 }
 
-// Truth/Dare cover image: fetched once, then reused
-const TD_IMAGE = 'https://i.ibb.co/305yt26/bf84f20635dedd5dde31e7e5b6983ae9.jpg';
-let tdImageBuffer = null;
-
-async function sendTruthDare(kelvin, m, label, text) {
-    const from = m.chat;
-    const caption = `*${label}*\n\n${text}`;
-
-    // 1. Cached / downloaded image buffer
-    try {
-        if (!tdImageBuffer) {
-            const buf = await getBuffer(TD_IMAGE, { timeout: 15000 });
-            if (!buf || buf.length < 1000) throw new Error('image download looked invalid');
-            tdImageBuffer = buf;
-        }
-        await kelvin.sendMessage(from, { image: tdImageBuffer, caption }, { quoted: m });
-        return;
-    } catch (e) {
-        console.error(`[${label}] image buffer failed:`, e.message);
-        tdImageBuffer = null; // try again next time
-    }
-
-    // 2. Let WhatsApp fetch the image by link
-    try {
-        await kelvin.sendMessage(from, { image: { url: TD_IMAGE }, caption }, { quoted: m });
-        return;
-    } catch (e) {
-        console.error(`[${label}] image url failed:`, e.message);
-    }
-
-    // 3. Text only
-    await kelvin.sendMessage(from, { text: caption }, { quoted: m });
-}
-
 module.exports = [
     {
-    command: ['truth', 'truthgame', 'asktruth'],
-    operate: async ({ kelvin, m, reply }) => {
-        try {
-            const axios = require('axios');
-            const response = await axios.get('https://api.princetechn.com/api/fun/truth?apikey=prince', { timeout: 30000 });
-
-            if (response.data?.success && response.data?.result) {
-                await sendTruthDare(kelvin, m, 'TRUTH', response.data.result);
-            } else {
-                reply('Failed to generate truth. Try again.');
+        command: ['truth', 'truthgame', 'asktruth'],
+        operate: async ({ kelvin, m, reply, prefix }) => {
+            try {
+                const axios = require('axios');
+                const apiUrl = 'https://api.princetechn.com/api/fun/truth?apikey=prince';
+                const response = await axios.get(apiUrl);
+                
+                if (response.data?.success && response.data?.result) {
+                    const truth = response.data.result;
+                    const from = m.chat;
+                    
+                    try {
+                        const buffer = await getBuffer('https://i.ibb.co/305yt26/bf84f20635dedd5dde31e7e5b6983ae9.jpg');
+                        
+                        await kelvin.sendMessage(from, {
+                            image: buffer,
+                            caption: `*TRUTH*\n\n${truth}`
+                        }, { quoted: m });
+                    } catch (imgError) {
+                        await kelvin.sendMessage(from, {
+                            text: `*TRUTH*\n\n${truth}`
+                        }, { quoted: m });
+                    }
+                } else {
+                    reply('Failed to generate truth. Try again.');
+                }
+            } catch (error) {
+                console.error(error);
+                reply('Error generating truth.');
             }
-        } catch (error) {
-            console.error(error);
-            reply('Error generating truth.');
         }
-    }
-},
-{
-    command: ['dare', 'truthdare', 'dareme'],
-    operate: async ({ kelvin, m, reply }) => {
-        try {
-            const axios = require('axios');
-            const response = await axios.get('https://api.princetechn.com/api/fun/dares?apikey=prince', { timeout: 30000 });
-
-            if (response.data?.success && response.data?.result) {
-                await sendTruthDare(kelvin, m, 'DARE', response.data.result);
-            } else {
-                reply('Failed to generate dare. Try again.');
+    },
+    {
+        command: ['dare', 'truthdare', 'dareme'],
+        operate: async ({ kelvin, m, reply, prefix }) => {
+            try {
+                const axios = require('axios');
+                const apiUrl = 'https://api.princetechn.com/api/fun/dares?apikey=prince';
+                const response = await axios.get(apiUrl);
+                
+                if (response.data?.success && response.data?.result) {
+                    const dare = response.data.result;
+                    const from = m.chat;
+                    
+                    try {
+                        const buffer = await getBuffer('https://i.ibb.co/305yt26/bf84f20635dedd5dde31e7e5b6983ae9.jpg');
+                        
+                        await kelvin.sendMessage(from, {
+                            image: buffer,
+                            caption: `*DARE*\n\n${dare}`
+                        }, { quoted: m });
+                    } catch (imgError) {
+                        await kelvin.sendMessage(from, {
+                            text: `*DARE*\n\n${dare}`
+                        }, { quoted: m });
+                    }
+                } else {
+                    reply('Failed to generate dare. Try again.');
+                }
+            } catch (error) {
+                console.error(error);
+                reply('Error generating dare.');
             }
-        } catch (error) {
-            console.error(error);
-            reply('Error generating dare.');
         }
-    }
-},
+    },
     {
         command: ['compatibility', 'comp'],
         operate: async ({ kelvin, m, reply, botNumber }) => {
